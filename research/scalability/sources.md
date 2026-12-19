@@ -27,3 +27,26 @@
 ## Implementations
 - medallion 3.0.0 (PyPI wheel, read source): backends/memory_backend.py, backends/mongodb_backend.py,
   filters/mongodb_filter.py, views/objects.py
+- cti-taxii-server (medallion) GitHub master 39e76bf (2023-06-06): mongodb_backend.py
+  (`_process_params`, `_update_record`), filters/mongodb_filter.py (`process_filter`),
+  backends/base.py (session_timeout 30 s)
+- OpenTAXII 1506bb7: opentaxii/persistence/sqldb/api.py (`get_next_param`), taxii2/validation.py
+- IMX-TAXII-Server 261382e: taxii4j2-servlet-ce .../store/DbNexts.java, .../method/impl/ObjectsBase.java
+- OpenCTI 1324bc5: modules/dataSharing/taxiiCollection-domain.ts (max 500, cursor),
+  http/httpTaxii.js (Date-Added from updated_at), http/httpPlatform.js (compression),
+  modules/ingestion/ingestion-taxii-utils.ts (client state)
+- taxii2-client 54dabad: taxii2client/v21/__init__.py (`as_pages`)
+
+## Vendor documentation
+- Recorded Future collections: https://docs.recordedfuture.com/reference/stix-taxii-collections
+- EclecticIQ TAXII 2.1 extension (known issue on version=first/last): https://docs.eclecticiq.com/extensions/current/generic/taxii21
+- Pulsedive pagination: https://docs.pulsedive.com/taxii/pagination.md
+- Microsoft Sentinel TAXII connector: https://learn.microsoft.com/azure/sentinel/connect-threat-intelligence-taxii
+
+## STIX 2.2
+- oasis-tcs/cti-stix2 v2.2-draft @2b2766d, spec/drafts/v2.2/stix-v2.2.md and commit log since b236f16
+
+## Other standards (background, see 04-options.md for links)
+- OData 4.01, JSON:API cursor pagination profile, FHIR Bulk Data Access v3.0.0,
+  CSAF 2.0 distribution, ActivityPub, RFC 10008 (HTTP QUERY), RFC 8878 (zstd),
+  RFC 7932 (brotli), RFC 7464 (JSON text sequences), RFC 9110 (HTTP semantics)

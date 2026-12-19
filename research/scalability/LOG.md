@@ -18,3 +18,38 @@
   2.2 feature, or should 2.2 stay strictly within the existing endpoints?
 - Q2: are there TC mails after 2019 on pagination/bulk that are not indexed by search?
   (lists-archive pages are behind Cloudflare in the browser; WebFetch works.)
+
+## 2026-12-19 (later)
+- Benchmarks run (see `03-benchmark.md`). medallion taken from GitHub master 39e76bf
+  (newer than PyPI 3.0.0), MongoDB 7 in Docker, `max_page_size` 1000.
+- medallion findings: default filters unusable beyond ~1k objects; Mongo `next` = skip/limit;
+  at 1M every paged request > 30 s session timeout -> HTTP 500.
+- Prototype (`prototype/proto_server.py`) built to isolate protocol effects; bug found and
+  fixed in its own `added_after` query (ORDER BY seq caused a full scan); 1M runs redone.
+- No `tc`/netem in the container: WAN effects are modelled (`bench/summarize.py`).
+- Phase 2c, 3, 4 written; drafts in `drafts/` (issue text + spec sketch, English).
+- Report: `REPORT.md`.
+
+## Decisions
+- D1: report and drafts in English; chat in Dutch.
+- D2: route = errata now (A), 2.2 optional features with capability discovery (B), push and
+  query language later (C). Rationale in `REPORT.md` §3.
+
+## Open questions (for Luitzen / TC)
+- Q1: is a pull-based bulk export (FHIR-style) acceptable as an optional 2.2 feature?
+- Q2: tie-safe `next`: MUST in 2.2 or SHOULD + note?
+- Q3: one umbrella issue vs. separate errata issues first? (draft is written as umbrella
+  issue with sections A/B/C, easy to split)
+- Q4: share findings with medallion maintainers (oasis-open/cti-taxii-server)?
+- Q5: run the benchmark between two hosts / on OpenTAXII or IMX for measured WAN numbers.
+
+## How to continue
+1. `python3 -m venv /tmp/venv && /tmp/venv/bin/pip install 'setuptools<81' pymongo requests zstandard brotli starlette uvicorn`
+   and `pip install` medallion from github.com/oasis-open/cti-taxii-server (master).
+2. Data: `bench/gen_synthetic.py 1000000 /tmp/data/1m.ndjson` (~5 min; smaller sizes:
+   generate separately, do not `head` the 1M file – identities come first).
+3. medallion: `docker run -d --name mongo -p 27017:27017 mongo:7`, then
+   `bench/run_series.sh DATA MODE LABEL EXPECT BUDGET "LIMITS" "STRATEGIES"`.
+4. Prototype: `prototype/proto_server.py load DATA DB`, then `bench/run_proto.sh DB LABEL EXPECT`.
+5. Tables: `bench/summarize.py bench/results/medallion.jsonl bench/results/proto.jsonl`.
+6. Set `NO_PROXY=localhost,127.0.0.1` in environments with an HTTP proxy.

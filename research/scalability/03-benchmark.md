@@ -44,7 +44,8 @@ All numbers **[measured]** on 2026-12-19 unless marked **[model]**. Raw results:
 | 100k | version=all | next | 1000 | 100 | 0 | 131.4 s | 1,198 → 1,464 |
 | 100k | version=all | added_after | 100 | 1,000 | 0 | 576.7 s | 1,210 → 21 |
 | 100k | version=all | next | 100 | 534 (budget 600 s hit) | 46,600 not yet fetched | > 600 s | 1,004 → 1,126 |
-| 1M | version=all | next / added_after | 1000 | see `results/medallion.jsonl` (run started 18:23 UTC) | | | |
+| 1M | version=all | next | 1000 | 1 | all | **HTTP 500** after 37.8 s | – |
+| 1M | version=all | added_after | 1000 | 2 | 999,000 | first page OK, second **HTTP 500**; 59.9 s | ~30 s per page |
 
 Findings:
 - **Default filters are unusable beyond ~1k objects.** With no `match[version]`, medallion
@@ -58,6 +59,11 @@ Findings:
   O(N²/limit).
 - `added_after` paging is cheaper here because the `date_added` index shrinks the scan as
   the client advances (1.3 s → 0.13 s per page), but it is lossy on ties (next table).
+- **At 1M objects medallion fails outright**: each paged request takes 30–38 s, longer than
+  medallion's 30 s paging-session timeout, so the session is removed while the page is
+  computed and the request ends in HTTP 500 (`KeyError` in `_update_record`). This happens
+  for `added_after` too, because medallion creates a paging session for every request with
+  a `limit`.
 - `limit` 100 vs 1000 costs 4–9× in wall time at 100k because per-page overhead dominates.
 
 ### Ties: `added_after` silently loses data

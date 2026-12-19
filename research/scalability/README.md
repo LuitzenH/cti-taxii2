@@ -25,3 +25,5 @@ for STIX 2.2.
 
 Data used in benchmarks is synthetic (generated, `example.com`, RFC 5737/3849
 addresses); no real intelligence.
+
+Start with `REPORT.md`; `LOG.md` says how to rerun everything.
