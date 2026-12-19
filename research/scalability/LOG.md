@@ -53,3 +53,12 @@
 4. Prototype: `prototype/proto_server.py load DATA DB`, then `bench/run_proto.sh DB LABEL EXPECT`.
 5. Tables: `bench/summarize.py bench/results/medallion.jsonl bench/results/proto.jsonl`.
 6. Set `NO_PROXY=localhost,127.0.0.1` in environments with an HTTP proxy.
+
+## 2026-12-19 – discussion set-up in the fork
+- Luitzen wants to discuss the direction with colleagues before submitting to the TC.
+- Issues enabled on the fork. Fork `2.1_errata1` fast-forwarded to upstream 5fc5ed9.
+- Umbrella issue #13; errata issues #1–#3; 2.2 issues #4–#10 (B1–B7).
+- Draft PR #11: `proposal/errata-bulk-clarifications` → `2.1_errata1` (redline 1.6.6, 3.5, 5.3.1, 5.8.1).
+- Draft PR #12: this branch → `2.1_errata1` (research + `spec/drafts/v2.2/proposals/bulk-0*.md`).
+- Upstream issues are named in plain text only (no `oasis-tcs/cti-taxii2#N` or URLs), so no
+  cross-references appear on the TC repo until Luitzen submits.
