@@ -10,6 +10,26 @@ Details: `01-current-state.md` (spec and history), `02-implementations.md`,
 Markers: **[read]** from a source, **[measured]** in this workspace, **[model]** network
 model on measured numbers, **[derived]** own inference.
 
+## In short
+
+TAXII is the protocol for exchanging threat information (in STIX format) over the web. A server
+offers *collections*, and clients fetch objects from them. This works for small amounts. We found
+three problems when it grows:
+
+- **Many consumers.** The server answers every consumer separately, so a popular feed needs more
+  and more capacity. Solution: publish the data in numbered blocks that everyone downloads from the
+  same address, so that ordinary web caches can hand out copies.
+- **Missing data.** Under some conditions a client skips objects without noticing. Solution: the
+  server always gives a reliable bookmark to continue from.
+- **Slow transfers.** Many small, uncompressed pages. Solution: larger pages and compression, which
+  TAXII 2.1 already allows.
+
+The rest of this report gives the details, measurements and the order in which to do this.
+
+**Terms:** *origin* = the server of the producer itself; *cache/CDN* = servers in front of it that
+hand out copies; *cursor* or `next` = bookmark for where the client left off; *manifest* = overview
+list of a collection; *errata* = official corrections to a published standard.
+
 ## 1. Key findings
 
 1. **Paging with `added_after` can lose data silently.** When objects share a `date_added`
@@ -99,7 +119,6 @@ shared feed answers the problem of many consumers, which faster individual trans
 
 - One mechanism (shared feed) instead of separate change feed and export endpoints?
 - Is a notification-only channel what the TC wants "Channel" to mean?
-- Is one Collection per access group acceptable for servers with marking-based access?
 - Is the visibility rule for cursors feasible for all servers?
 - Who can run the benchmark on a production-grade server and between two hosts?
 

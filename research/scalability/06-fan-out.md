@@ -3,6 +3,11 @@
 Added 2026-12-22. The earlier phases looked at one client moving much data. This one asks what
 happens to the producer when many consumers read the same feed.
 
+**In short:** today the server does the work again for each consumer. If it publishes numbered
+blocks ("segments") that everyone downloads from the same address, a web cache can hand out
+copies. The server then had 15 requests to answer in ten seconds, for 100 as well as for 1,000
+consumers. ("Origin" below means the server of the producer itself.)
+
 ## Setup **[measured]**
 
 - `prototype/fanout_server.py` (Python, SQLite in memory) as origin; nginx 1.24 as shared cache

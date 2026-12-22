@@ -3,6 +3,14 @@
 Part of the bulk-transfer proposal set (`bulk-*.md`). Based on `oasis-tcs/cti-stix2`
 branch `v2.2-draft` @2b2766d.
 
+## In short
+
+TAXII transports STIX, and STIX 2.2 adds new object types such as Event, Impact and Task. TAXII
+2.1 only guarantees the types of STIX 2.1.
+
+**Proposal:** update the references so that the new types are covered, and describe what a
+client should do when a collection contains both versions.
+
 ## Problem
 
 - 3.4.1 guarantees `match[type]` only for types "defined in [STIX Version 2.1]"; STIX 2.2

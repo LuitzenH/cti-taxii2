@@ -2,6 +2,14 @@
 
 Part of the bulk-transfer proposal set (`bulk-*.md`). Optional feature, capability `long-poll`.
 
+## In short
+
+Clients that want fresh data ask "anything new?" again and again, and mostly get "no".
+
+**Proposal:** the client may ask the server to wait with its answer until there is something
+new, for example for up to 30 seconds. This was moved to "later", because it does not help when
+a feed has many consumers.
+
 ## Problem
 
 Polling is the only way to receive new data (section 6, Channels, is reserved). Frequent

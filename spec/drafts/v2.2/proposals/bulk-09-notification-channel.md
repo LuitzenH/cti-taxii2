@@ -3,6 +3,16 @@
 Part of the bulk-transfer proposal set (`bulk-*.md`). Optional feature, capability
 `channel`. First, limited use of section 6 (Channels), which has been reserved since 2.0.
 
+## In short
+
+With the shared feed (`bulk-08`) a client still has to check regularly whether there is a new
+block. A channel turns this around: the client keeps a connection open and the server reports
+"block 43 is ready". The client then downloads the block in the normal way.
+
+The message contains no threat information. If a message is lost, the client finds the
+block at its next check, so nothing is missing. It is like a notification on your phone: it tells
+you there is something new, but the content is in the app.
+
 ## Problem
 
 Polling forces a choice between delay and empty requests, and with many consumers those

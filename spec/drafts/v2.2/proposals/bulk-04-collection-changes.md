@@ -2,6 +2,15 @@
 
 Part of the bulk-transfer proposal set (`bulk-*.md`). Optional feature, capability `changes`.
 
+## In short
+
+A client can ask what was added, but not what was removed. To find out, it has to download the
+full list and compare it with its own copy.
+
+**Proposal:** a list of changes that also contains removals, with the reason. "Deleted" means
+someone withdrew the object. "Expired" only means the server cleaned up old data; the
+information can still be valid, so clients keep their copy.
+
 ## Problem
 
 Clients can learn about new objects with `added_after`, but never about removed ones

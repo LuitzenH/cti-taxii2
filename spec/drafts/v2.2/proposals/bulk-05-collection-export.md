@@ -2,6 +2,14 @@
 
 Part of the bulk-transfer proposal set (`bulk-*.md`). Optional feature, capability `export`.
 
+## In short
+
+A new client that wants a complete collection has to fetch it page by page, which can take
+thousands of requests.
+
+**Proposal:** the server prepares the whole collection as one or more files. The client
+downloads those and gets a bookmark to continue from there with normal updates.
+
 ## Problem
 
 An initial load of a large collection needs thousands of sequential requests. On 1M

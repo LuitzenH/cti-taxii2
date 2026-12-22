@@ -3,6 +3,23 @@
 Part of the bulk-transfer proposal set (`bulk-*.md`). Optional feature, capability `feed`.
 Measurements: `research/scalability/06-fan-out.md` on this branch.
 
+## In short
+
+Today every consumer asks the server its own question: "what is new since *my* last visit?" The
+server has to work out each answer separately. With 1,000 consumers it does the same work about
+1,000 times, although everyone wants the same data.
+
+**Proposal:** publish the feed like numbered issues of a newspaper. The server bundles new
+objects into block 1, 2, 3 and so on. A finished block gets no new objects, and everyone downloads
+the same block from the same address. Ordinary web caches and CDNs can then hand out copies, and
+the server makes each block only once.
+
+**Example:** a client has processed block 41. It reads the short overview, sees that block 43 is
+the newest, and downloads 42 and 43. A new client starts at the first block and reads them all.
+
+**Access:** a feed belongs to one collection, and each user group gets its own collection.
+Everyone in the group sees the same content, which is what makes sharing copies possible.
+
 ## Problem
 
 Every consumer of a Collection asks its own question: "what is new after *my* cursor, with
@@ -74,8 +91,8 @@ feed-segment: **seq** (required, integer), **url** (required, string),
 - A server **SHOULD** seal a segment when it reaches a size the server chooses or when its
   oldest record reaches an age the server chooses. That age is the delay a consumer sees.
 - Every client that is authorized to read the feed **MUST** receive the same segments. A
-  server that omits objects per client (section 1.6.9) **MUST NOT** offer a feed for that
-  Collection; it can offer one Collection per access group instead.
+  server with several user groups offers one Collection per group. It **MUST NOT** offer a
+  feed for a Collection in which it omits objects for individual clients (section 1.6.9).
 - When an object is deleted (5.7), the server **MUST** add a `delete` record to a new
   segment and **MUST** publish the older segment again without the object, under a new
   **url** and the same **seq**. The old URL **MUST** stop working at the origin. Copies in
@@ -117,4 +134,3 @@ New optional endpoint. Get Objects keeps working; a server can offer both.
 1. One mechanism (this one) instead of `bulk-04` and `bulk-05`?
 2. JSON segments as above, or NDJSON?
 3. Should segments be signed, so that mirrors do not have to be trusted?
-4. Is "one Collection per access group" acceptable for servers with marking-based access?

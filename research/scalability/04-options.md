@@ -146,7 +146,7 @@ backward compatible (optional feature or new SHOULD); **3.0** = breaking or larg
   origin 15 requests instead of 1,894 in ten seconds **[measured]**, see `06-fan-out.md`.
   Also covers initial load (O5) and deletions (O6).
 - Complexity: medium (sealing, rewriting a segment after a delete, authorization in the
-  cache). Not possible for Collections whose content is filtered per client.
+  cache). Works with one Collection per user group.
 - Compatibility: additive. Vehicle: **2.2** optional.
 
 ### O12. `added_before` (#27)

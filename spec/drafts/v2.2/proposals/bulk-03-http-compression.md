@@ -2,6 +2,15 @@
 
 Part of the bulk-transfer proposal set (`bulk-*.md`).
 
+## In short
+
+STIX is JSON with much repetition, so it compresses well: 4 to 7 times smaller. Web servers and
+clients have supported this for years, but TAXII does not mention it, so many servers leave it
+off.
+
+**Proposal:** say that servers should support gzip. Also limit the size after unpacking,
+because a tiny compressed upload can unpack to gigabytes and bring a server down.
+
 ## Problem
 
 TAXII says nothing about HTTP content coding or HTTP versions (#46). STIX JSON compresses

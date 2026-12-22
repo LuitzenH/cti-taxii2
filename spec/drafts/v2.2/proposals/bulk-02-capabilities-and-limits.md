@@ -2,6 +2,15 @@
 
 Part of the bulk-transfer proposal set (`bulk-*.md`).
 
+## In short
+
+A client cannot ask a TAXII server what it supports: how large a page may be, how long a
+bookmark (`next`) stays valid, or which optional features exist. It has to guess or read the
+documentation of each vendor.
+
+**Proposal:** the server lists this in the API Root, the information page a client already
+reads first.
+
 ## Problem
 
 Clients cannot learn how large a page the server will return, how long a `next` value

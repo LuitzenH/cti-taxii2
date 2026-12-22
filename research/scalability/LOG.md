@@ -73,3 +73,7 @@
 - Decision D3 (to confirm with colleagues): if `bulk-08` is adopted, `bulk-04` and `bulk-05` become
   alternatives and `bulk-06` is dropped.
 - Q1–Q3 above are answered or replaced by the open questions in `REPORT.md`.
+
+## 2026-12-22 – readability
+- Added an "In short" section in plain language to every proposal, the report and all fork issues.
+- Decision D4 (Luitzen): one Collection per user group is fine for the shared feed.

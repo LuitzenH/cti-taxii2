@@ -1,7 +1,19 @@
-# TAXII 2.2 Proposal: Tie-safe pagination (`next` semantics)
+# TAXII 2.2 Proposal: Reliable pagination (`next` semantics)
 
 Part of the bulk-transfer proposal set (`bulk-*.md`). Background, measurements and sources:
 `research/scalability/REPORT.md` on this branch.
+
+## In short
+
+A server sends a large collection in pages. After each page the client has to say where it
+left off. TAXII offers two ways: a bookmark from the server (`next`), or the time at which the
+last object was added (`added_after`). The time is not precise enough. If 1,000 objects were
+added at the same moment and a page holds 100, asking for "everything after that moment" skips
+the other 900, and the client is not told.
+
+**Proposal:** the server always gives a bookmark, also on the last page, so that a client can
+come back later and continue. The server also never places a new object before a bookmark it
+has already handed out.
 
 ## Problem
 
@@ -16,7 +28,7 @@ The official taxii2-client follows `next` and is not affected.
 
 Two related gaps remain even when `next` is used:
 
-- **Late commits.** A server that stamps `date_added` when a request arrives, but makes the
+- **Objects that become visible late.** A server that stamps `date_added` when a request arrives, but makes the
   object visible later, can insert an object before the position a client has already
   passed. A cursor on (`date_added`, `id`) skips it silently. In a simulation with four
   overlapping writers 29–33 % of 20,000 objects were missed; when the server waited for
