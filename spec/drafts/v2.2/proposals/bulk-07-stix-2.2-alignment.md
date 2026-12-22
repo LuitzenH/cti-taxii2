@@ -22,13 +22,15 @@ branch `v2.2-draft` @2b2766d.
   due to an invalid type."
 - 3.7 `objects`: "Objects in this list **MUST** be STIX Objects as defined by a STIX version
   listed in the Collection's **media_types**."
-- 3.4.1 `spec_version`: when no `spec_version` filter is given and the request's Accept
-  header carries `version=2.1`, the server **SHOULD** return only objects with spec_version
-  2.0 or 2.1.
+- 3.4.1 `spec_version`: no change to the default. Add a note that clients which cannot
+  process every STIX version in the Collection's **media_types** should send
+  `match[spec_version]`. Returning fewer objects based on the TAXII version in the Accept
+  header would conflict with the existing **MUST** ("return only the latest specification
+  version that it can provide for each object") and would hide objects without telling the
+  client.
 - 5.5: an object whose spec version is not in the Collection's **media_types** **MUST** be
   reported as a failure in the status resource.
 
 ## Open questions
 
-1. Is tying the STIX version default to the TAXII `version` in Accept acceptable, or should
-   clients always send `match[spec_version]`?
+1. Is a note enough, or should 2.2 clients be required to send `match[spec_version]`?

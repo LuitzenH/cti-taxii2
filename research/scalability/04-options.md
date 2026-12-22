@@ -18,21 +18,26 @@ backward compatible (optional feature or new SHOULD); **3.0** = breaking or larg
   (a keyset, as OpenTAXII/Pulsedive/OpenCTI already do); (c) state that a `next` value
   remains valid for a server-advertised minimum time; (d) settle Date-Added headers on
   empty responses (#117/#128, PR #129).
-- Gain: correctness. Removes the 80–90 % silent loss **[measured]** and makes resume
+- Gain: correctness. Removes the silent loss in `added_after` paging (80–90 % in the tie tests, where the client
+  ignored `next`) **[measured]** and makes resume
   possible. Keyset paging also makes per-page server cost flat (2.6–6.4 ms/page at any
   position in the prototype vs. growing 1.2→1.5 s/page with medallion's offset `next`)
   **[measured]**.
 - Complexity: low for servers that already use keysets; medium for offset/stateful ones.
+- Correction 2026-12-22: tie-safety alone is not enough. Objects that become visible late
+  are skipped too, and the last page has no cursor; see `bulk-01`.
 - Compatibility: clients unchanged (they already treat `next` as opaque). (a) adds an
   optional property; (b)/(c) tighten server behaviour.
-- Vehicle: (a) and (d) **E** (#110 was called an oversight); (b)/(c) **2.2**.
+- Vehicle: (d) **E**; (b)/(c) **2.2**; (a) **2.2** unless TC Administration accepts it as an
+  error correction (OASIS errata cannot add features).
 
 ### O2. Larger and negotiable page sizes
 - What: servers advertise `max_page_size` (objects) and optionally `max_page_bytes` on the
   API root or collection; clients may request up to that with `limit`. Optional
   `Prefer: maxpagesize=N` is not needed – `limit` already exists.
 - Gain: limit 100 → 10000 cuts WAN time for 1M objects from 586 s to 67 s **[model]**,
-  local 34.6 s → 11.1 s **[measured]**. Biggest single win without new mechanisms.
+  local 34.6 s → 11.1 s **[measured]**. Biggest single win, and available in 2.1 today when the
+  server allows large pages; the property only makes the maximum visible.
 - Complexity: trivial (one property). Memory: 10k objects ≈ 6.4 MB per page (this data).
 - Compatibility: additive. Vehicle: **2.2** (property); the advice "use large limits"
   can go in an interop/best-practice note now.
@@ -82,9 +87,9 @@ backward compatible (optional feature or new SHOULD); **3.0** = breaking or larg
   read *changes* since a cursor: additions plus deletions (`{"op":"delete","id","version"}`).
   Either a new endpoint `.../changes/` or a `match[include_deleted]=true` on manifest.
 - Gain: after 1 % deletions on 100k objects: 35 KB / 1 request vs 3.3 MB manifest diff or
-  10.4 MB resync **[measured]**. Only way to propagate DELETE (5.7) and retention-based
-  removal without full comparison; matters for STIX 2.2 revocation flows (S6 in
-  `05-stix-2.2.md`).
+  10.4 MB resync **[measured]**. Only way to propagate DELETE (5.7) without full comparison. Not needed for revocation, which
+  is a new version. Retention-based removal needs its own reason (`expired`), so clients do
+  not drop valid objects.
 - Complexity: medium (tombstone retention window; client must resync if its cursor is
   older than the retention – signal with HTTP 410 Gone).
 - Compatibility: additive. Vehicle: **2.2** optional.
@@ -98,7 +103,9 @@ backward compatible (optional feature or new SHOULD); **3.0** = breaking or larg
      on authenticated TAXII endpoints, so authz/markings are unchanged.
   3. *Content push / pub-sub*: TAXII Channels (#2/#3, section 6 reserved since 2.0), or
      bindings to MQTT 5 / Kafka / AMQP.
-- Gain: latency and empty-poll elimination **[derived]**; no throughput gain for bulk.
+- Gain: latency and empty-poll elimination **[derived]**; no throughput gain for bulk. A
+  channel is part of the answer for many consumers, but only together with shared,
+  cacheable content (O11).
 - Complexity: 1 low; 2 medium (registration, retries, signatures, SSRF protection);
   3 high (delivery guarantees, ordering, per-subscriber authz, retention) – the reason
   Channels never left "RESERVED".
@@ -131,11 +138,26 @@ backward compatible (optional feature or new SHOULD); **3.0** = breaking or larg
   capability exchange") **[read]**. Without it O2–O9 cannot be used safely by clients.
 - Complexity: low. Vehicle: **2.2**.
 
+### O11. Shared feed: cacheable segments for many consumers (added 2026-12-22)
+- What: the server writes changes into numbered, sealed segments. All consumers fetch the
+  same URLs; a small head lists the segments (`bulk-08`). An optional notification-only
+  channel announces new segments (`bulk-09`).
+- Gain: origin load no longer grows with the number of consumers: 1,000 consumers cost the
+  origin 15 requests instead of 1,894 in ten seconds **[measured]**, see `06-fan-out.md`.
+  Also covers initial load (O5) and deletions (O6).
+- Complexity: medium (sealing, rewriting a segment after a delete, authorization in the
+  cache). Not possible for Collections whose content is filtered per client.
+- Compatibility: additive. Vehicle: **2.2** optional.
+
+### O12. `added_before` (#27)
+- What: an upper bound next to `added_after`. Gain: clean parallel paging; 7.2 s → 3.1 s with
+  eight workers in a small test **[measured]**. Complexity: low. Vehicle: **2.2** optional.
+
 ## Comparison table
 
 | Option | Measured / modelled gain (1M objects) | Server complexity | Client complexity | Backward compatible | Implementer impact | Vehicle |
 |---|---|---|---|---|---|---|
-| O1 tie-safe `next`, `next` on manifest | 80–90 % data loss → 0 %; flat page cost | Low–Med | None | Yes | Offset/stateful servers must change | E (a,d) / 2.2 (b,c) |
+| O1 tie-safe `next`, `next` on manifest | silent loss → 0 %; flat page cost | Low–Med | None | Yes | Offset/stateful servers must change | E (d) / 2.2 (a,b,c) |
 | O2 larger, advertised pages | WAN 586 s → 67 s | Trivial | None | Yes | Config + property | 2.2 (note now) |
 | O3 compression | 6–7.4× fewer bytes; WAN 67 s → 27 s | None–Low | None (libs) | Yes | Enable in web stack | E note / 2.2 SHOULD |
 | O4 NDJSON stream | 1 request; WAN 23 s; flat memory | Medium | Low–Med | Yes (negotiated) | New media type | 2.2 optional |
@@ -148,6 +170,8 @@ backward compatible (optional feature or new SHOULD); **3.0** = breaking or larg
 | O9a extra match fields | fewer bytes per consumer | Medium | Low | Yes | Indexing | 2.2 |
 | O9b QUERY / query language | flexible slicing | High | Medium | Yes | Query engine | 3.0 |
 | O10 capability discovery | enabler | Low | Low | Yes | One property | 2.2 |
+| O11 shared feed + notification channel | origin load independent of number of consumers | Medium | Low–Med | Yes | Sealing, cache authorization | 2.2 optional |
+| O12 `added_before` | parallel paging | Low | Low | Yes | One filter | 2.2 optional |
 
 ## Lessons from other standards **[bg]**
 

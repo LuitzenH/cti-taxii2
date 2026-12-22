@@ -50,3 +50,13 @@
 - OData 4.01, JSON:API cursor pagination profile, FHIR Bulk Data Access v3.0.0,
   CSAF 2.0 distribution, ActivityPub, RFC 10008 (HTTP QUERY), RFC 8878 (zstd),
   RFC 7932 (brotli), RFC 7464 (JSON text sequences), RFC 9110 (HTTP semantics)
+
+## Added 2026-12-22
+- OASIS Defined Terms (Material / Non-Material Change):
+  https://www.oasis-open.org/policies-guidelines/oasis-defined-terms-2018-05-22/
+- OASIS TC Process, Approved Errata: https://www.oasis-open.org/policies-guidelines/tc-process-2017-05-26/
+  (check whether a newer version applies)
+- RFC 9111 section 3.5 (shared caches and Authorization): https://www.rfc-editor.org/rfc/rfc9111.html
+- MITRE ATT&CK STIX data (compression check): https://github.com/mitre-attack/attack-stix-data
+- Background, not re-read in detail: RFC 5005 (archived feeds), W3C WebSub https://www.w3.org/TR/websub/ ,
+  static Certificate Transparency logs https://letsencrypt.org/2024/03/14/introducing-sunlight

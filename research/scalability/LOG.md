@@ -62,3 +62,14 @@
 - Draft PR #12: this branch → `2.1_errata1` (research + `spec/drafts/v2.2/proposals/bulk-0*.md`).
 - Upstream issues are named in plain text only (no `oasis-tcs/cti-taxii2#N` or URLs), so no
   cross-references appear on the TC repo until Luitzen submits.
+
+## 2026-12-22 – second review and fan-out
+- Second review of all texts; corrections applied in `bulk-01` to `bulk-07`, `REPORT.md`, `03`, `04`,
+  `05`. Main changes: visibility rule and cursor on the last page (`bulk-01`), decoded size limit
+  (`bulk-03`), `expired` vs `deleted` (`bulk-04`), signed URLs and cursor lifetime (`bulk-05`), no
+  STIX default based on Accept (`bulk-07`), `next` on manifest moved from errata to 2.2.
+- Luitzen: the proposal must also scale to many consumers of one feed, and what about
+  Channels? Added `06-fan-out.md`, `bulk-08` (shared feed) and `bulk-09` (notification channel).
+- Decision D3 (to confirm with colleagues): if `bulk-08` is adopted, `bulk-04` and `bulk-05` become
+  alternatives and `bulk-06` is dropped.
+- Q1–Q3 above are answered or replaced by the open questions in `REPORT.md`.

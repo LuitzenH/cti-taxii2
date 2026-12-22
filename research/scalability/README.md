@@ -18,6 +18,7 @@ for STIX 2.2.
 | `03-benchmark.md` | Phase 2b: benchmark setup and results |
 | `04-options.md` | Phase 3: options compared |
 | `05-stix-2.2.md` | Phase 4: STIX 2.2 draft items that touch TAXII |
+| `06-fan-out.md` | Many consumers of one feed: measurements and design |
 | `REPORT.md` | Final report and recommended route |
 | `drafts/` | English draft texts for the TC (issue, spec change sketch) |
 | `bench/` | Synthetic data generator, benchmark harness, raw results |

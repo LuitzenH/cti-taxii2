@@ -77,7 +77,10 @@ Findings:
 
 The loss is exactly `1 − limit / tie_group_size`: every page after the first in a tie
 group is skipped because `added_after` is strictly-after. Nothing in the response tells
-the client. This is the case raised by Iklody in 2019 and closed as "implementation
+the client. Both servers did return a `next` value here (medallion also on the manifest); the
+loss occurs when a client uses `added_after` instead, which 3.5 allows, or when a server
+omits `next`. It does not mean that medallion users lose 90 %: the official taxii2-client
+follows `next`. This is the case raised by Iklody in 2019 and closed as "implementation
 specific" in #50.
 
 ## 2. Prototype: what each option buys (1M objects, 641 MB)
@@ -122,7 +125,23 @@ Reading the table:
 | TAXII 2.1: `added_after` | 1 | ~100 | **no** |
 
 A change feed with tombstones is ~100× smaller than the cheapest 2.1 alternative and is
-the only way to propagate deletions/revocation without a full comparison.
+the only way to propagate deletions without a full comparison. Revocation does not need it:
+a revoked object is a new version and arrives through `added_after`.
+
+## 4. Additional checks (2026-12-22)
+
+- **Real data compresses less.** MITRE ATT&CK enterprise (26,699 objects, average 1,499
+  bytes), per page: gzip 4.3× / 4.5× / 4.5× and zstd-3 4.5× / 5.7× / 6.7× at 100 / 1,000 /
+  10,000 objects per page. Synthetic data in the same test: gzip 5.7–6.1×, zstd 6.0–7.7×.
+- **Late commits (simulated).** Four overlapping writers that stamp `date_added` at the start
+  and commit later: a (`date_added`, id) cursor missed 29–33 % of 20,000 objects; with a
+  watermark that waits for open writes, 0. The prototype cannot show this because SQLite
+  serializes writers. Script: `bench/late_commit_sim.py`.
+- **Paging can run in parallel in 2.1.** Eight workers with different `added_after` start
+  points loaded 100k objects (unique `date_added`) in 3.1 s against 7.2 s for one worker,
+  with 50 ms added delay per request, without loss. `added_before` (#27) would make this
+  clean. Script: `bench/parallel_added_after.py`.
+- **Many consumers of one feed:** see `06-fan-out.md`.
 
 ## Caveats
 

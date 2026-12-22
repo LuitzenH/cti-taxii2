@@ -26,5 +26,12 @@ Applies to Get Objects (5.4), Get Object Manifests (5.3) and Get Collection Chan
 
 ## Backward compatibility
 
-Servers that do not support it ignore the parameter (3.4 allows unknown parameters to be
-ignored), so clients see normal polling.
+TAXII 2.1 only allows servers to ignore unknown `match` fields; it says nothing about other
+unknown parameters. Clients therefore **MUST NOT** send `wait` unless the server lists
+`long-poll`.
+
+## Status
+
+Suggested for later. Each waiting consumer holds a connection and then sends its own query,
+so this does not help a feed with many consumers. `bulk-09` covers low latency better if the
+shared feed is adopted.
