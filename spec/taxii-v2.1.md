@@ -396,7 +396,7 @@ Figure 1.2 					     Figure 1.3
 
 ### 1.6.6 Transport <a id="transport"></a>
 
-The TAXII protocol defined in this specification uses HTTPS (HTTP over TLS) as the transport for all communications. TAXII does not depend on a particular HTTP version; HTTP/1.1, HTTP/2 \[[RFC7540](#rfc7540)\] and later versions can be used. HTTP content coding (section 3.1.2 of \[[RFC7231](#rfc7231)\]), for example gzip, can be applied to requests and responses.
+The TAXII protocol defined in this specification uses HTTPS (HTTP over TLS) as the transport for all communications. TAXII does not depend on a particular HTTP version; HTTP/1.1, HTTP/2 \[[RFC7540](#rfc7540)\] and later versions can be used. HTTP content coding (section 3.1.2 of \[[RFC7231](#rfc7231)\]), for example gzip, can be applied to responses when the client indicates support for it with the Accept-Encoding header.
 
 ### 1.6.7 Serialization <a id="serialization"></a>
 
@@ -798,7 +798,7 @@ If the **more** property is set to <span class="taxiiliteral">true</span> and th
 
 If the **more** property is set to <span class="taxiiliteral">true</span> and the **next** property is empty then the client may paginate through the remaining records by using the <span class="taxiiliteral">added\_after</span> URL parameter with the date/time value from the <span class="taxiitype">X-TAXII-Date-Added-Last</span> header along with the same original query options.
 
-Note: The **added\_after** URL parameter selects objects added strictly after the given timestamp. When several objects share the same **date\_added** value and a page ends among them, paging with the value of the X-TAXII-Date-Added-Last header skips the remaining objects with that value. Clients therefore use the **next** property whenever it is provided, and servers that can store several objects with the same **date\_added** value are encouraged to always provide **next** when **more** is true.
+Note: The **added\_after** URL parameter selects objects added strictly after the given timestamp. When several objects share the same **date\_added** value and a page ends among them, paging with the value of the X-TAXII-Date-Added-Last header skips the remaining objects with that value. Clients therefore use the **next** property whenever it is provided, and servers that can store several objects with the same **date\_added** value are encouraged to always provide **next** when **more** is true. The <span class="taxiitype">manifest</span> and <span class="taxiitype">versions</span> resources do not define a **next** property, so this limitation applies to them in particular.
 
 It is possible for the server to return <span class="taxiiliteral">"more": true</span> in a response, yet present no additional objects in the follow-on query. This can occur when the additional objects are deleted from a collection between requests.
 
@@ -1920,11 +1920,6 @@ The <span class="taxiitype">manifest</span> resource is a simple wrapper around 
     <td>This property identifies if there is more content available based on the search criteria. The absence of this property means the value is <span class="taxiiliteral">false</span>.</td>
   </tr>
   <tr>
-    <td><strong>next</strong> (optional)</td>
-    <td><span class="taxiitype">string</span></td>
-    <td>This property identifies the server provided value of the next record or set of records in the paginated data set. This property <strong>MAY</strong> be populated if the <strong>more</strong> property is set to <span class="taxiiliteral">true</span>.<br><br>This value is opaque to the client. See section <a href="#pagination">3.5</a>.</td>
-  </tr>
-  <tr>
     <td><strong>objects</strong> (optional)</td>
     <td><span class="taxiitype">list</span> of type <span class="taxiitype">manifest-record</span></td>
     <td>The list of manifest entries for objects returned by the request. If there are no <span class="taxiitype">manifest-record</span> items in the list, this key <strong>MUST</strong> be omitted, and the response is an empty object.</td>
@@ -2614,11 +2609,6 @@ The <span class="taxiitype">versions</span> resource is a simple wrapper around 
     <td><strong>more</strong> (optional)</td>
     <td><span class="taxiitype">boolean</span></td>
     <td>This property identifies if there is more content available based on the search criteria. The absence of this property means the value is <span class="taxiiliteral">false</span>.</td>
-  </tr>
-  <tr>
-    <td><strong>next</strong> (optional)</td>
-    <td><span class="taxiitype">string</span></td>
-    <td>This property identifies the server provided value of the next record or set of records in the paginated data set. This property <strong>MAY</strong> be populated if the <strong>more</strong> property is set to <span class="taxiiliteral">true</span>.<br><br>This value is opaque to the client. See section <a href="#pagination">3.5</a>.</td>
   </tr>
   <tr>
     <td><strong>versions</strong> (optional)</td>
